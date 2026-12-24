@@ -35,10 +35,9 @@ This will generate a video about the specified topic and publish it to your YouT
 
 ## Cinematic 3D scroll experience
 
-[`cinematic-experience/`](cinematic-experience/) contains *Dos Mundos*, a single-file, scroll-driven
-3D film (Three.js + GSAP ScrollTrigger + WebGL) in 13 scenes built on the backgrounds in
-`cinematic-experience/visual_assets_neutral/`. Serve the folder (`python3 -m http.server`) and open
-`index.html`. See its [README](cinematic-experience/README.md) for details.
+[`cinematic-experience/`](cinematic-experience/) contains *Si caes, traes*, a scroll-driven 3D film
+(Three.js + GSAP ScrollTrigger + WebGL) in 13 scenes. It builds to a single self-contained HTML file
+that opens with a double click and works offline. See its [README](cinematic-experience/README.md) for details.
 
 ## Contributing
 

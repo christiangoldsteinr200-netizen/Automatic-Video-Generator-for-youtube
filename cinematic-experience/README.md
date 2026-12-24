@@ -1,124 +1,84 @@
-# Dos Mundos: experiencia cinematográfica 3D
+# Si caes, traes: película 3D con scroll
 
-Una película interactiva en 13 escenas. El scroll la controla de principio a fin.
-Todo está en un solo archivo, `index.html`, con Three.js, GSAP ScrollTrigger y WebGL.
-Las dos latas 3D llevan las etiquetas Smirnoff Ice Red Berries y Green Apple, sacadas de las
-fotos de referencia y desenrolladas a 360°. Al pie de la pantalla aparece la leyenda legal
-sobre el consumo de alcohol.
+Una película interactiva de Smirnoff Ice en 13 escenas. El scroll la mueve de principio a fin;
+también se puede ver sola con el botón **Reproducir** (dura 86 segundos).
+
+Todo va dentro de un solo archivo HTML de unos 8 MB: las tres latas, los 8 fondos, las letras y el
+código. Funciona con doble clic, por correo y sin internet.
 
 ## Cómo verla
 
-Lo mejor es servir la carpeta con un servidor local:
+- **Con un link (celular o compu):** <https://christiangoldsteinr200-netizen.github.io/Automatic-Video-Generator-for-youtube/cinematic-experience/>
+- **Como archivo:** `index.html` se descarga y se abre con doble clic. `npm run build` deja otra copia, con nombre para compartir, en `compartir/`.
+
+| Control | Qué hace |
+|---|---|
+| Scroll o dedo | Avanza y retrocede |
+| Reproducir / barra espaciadora | La película corre sola; se pausa al tocar el scroll |
+| ← → (o AvPág y RePág) | Escena anterior y siguiente |
+| Inicio y Fin | Primera y última escena |
+| Barra de abajo | Salta a una escena |
+
+## Las 13 escenas
+
+| # | Escena | Fondo | Qué pasa |
+|---|---|---|---|
+| 1 | Inicio | `01_hero_black_red` | La lata Original aparece a contraluz y se ilumina |
+| 2 | Bien helada | `02_metallic_macro_texture` | Primer plano de la etiqueta y las gotas |
+| 3 | Tres sabores | `02_…` | La cámara retrocede y entran Raspberry y Green Apple |
+| 4 | Raspberry | `03_pink_abstract_flavor_world` | Frambuesas, jugo y hojas alrededor de la lata |
+| 5 | Original | `04_ice_crystal_world` | La lata cruza el hielo entre rodajas de limón y se escarcha |
+| 6 | Llegaron | `05_white_flash_transition` | Destello blanco; el cambio de lata queda escondido |
+| 7 | Green Apple | `06_green_abstract_flavor_world` | Manzanas y burbujas suben con la lata |
+| 8 | La previa | `07_silver_black_product_stage` | Las tres en la mesa, con cubos de hielo y reflejo |
+| 9 | La juntada | `01_…` | Túnel de luces con los tres colores |
+| 10 | A tu gusto | rosa → hielo → verde → plata | Cada lata se vuelve líquido de su sabor y regresa |
+| 11 | Para cada uno | `07_…` | Las tres de frente |
+| 12 | El brindis | `07_…` → `08_final_black_red` | Chocan y salpican |
+| 13 | Cierre | `08_final_black_red` | Las tres juntas y el nombre de la campaña |
+
+## Cambiar algo
 
 ```bash
 cd cinematic-experience
-python3 -m http.server 8000
-# abrir http://localhost:8000
+npm install
+npm run build        # vuelve a crear index.html y compartir/…html
 ```
 
-También se puede abrir `index.html` con doble clic (`file://`). En ese caso, los navegadores
-no dejan que WebGL lea imágenes locales. La página lo detecta y entra en **modo híbrido**:
-los 8 fondos se pintan con CSS y los objetos 3D, las partículas y la postproducción se
-dibujan encima en WebGL. No aparecen errores en la consola.
+| Para cambiar… | Editar |
+|---|---|
+| Textos | `src/plantilla.html` |
+| Tiempos, cámara, luces y orden de las escenas | `src/director.js` |
+| Letras, botones y versión de celular | `src/estilos.css` |
+| Dibujo 3D | `src/engine.js`, `src/shaders.js`, `src/shapes.js` |
+| Fotos de las latas | `python3 tools/latas.py original.png raspberry.png green_apple.png` |
+| Fondos | reemplazar los PNG de `visual_assets_neutral/` y correr `python3 tools/fondos.py` |
 
-## Estructura
+`index.html` y `compartir/` se generan: no se editan a mano. Los dos scripts de Python usan Pillow, y `latas.py` también NumPy.
 
-```
-cinematic-experience/
-├── index.html                  # experiencia completa (HTML + CSS + JS + etiquetas incrustadas)
-├── can_labels/                 # etiquetas desenrolladas (fuente de las que van incrustadas en el HTML)
-│   ├── red_berries.jpg
-│   └── green_apple.jpg
-└── visual_assets_neutral/      # los 8 PNG del ZIP, con sus nombres exactos
-    ├── 01_hero_black_red.png
-    ├── 02_metallic_macro_texture.png
-    ├── 03_pink_abstract_flavor_world.png
-    ├── 04_ice_crystal_world.png
-    ├── 05_white_flash_transition.png
-    ├── 06_green_abstract_flavor_world.png
-    ├── 07_silver_black_product_stage.png
-    └── 08_final_black_red.png
-```
+## Cómo está hecha
 
-Las rutas son relativas (`visual_assets_neutral/…`). La carpeta se configura en
-`CINE.ASSET_PATH`, dentro del script del director.
+- **Director** (`director.js`): una sola línea de tiempo de GSAP que mueve el scroll. Mide el titular de
+  cada escena y acomoda las latas en el espacio libre, en cualquier pantalla. Al girar el celular o entrar
+  a pantalla completa, sigue en el mismo momento.
+- **Motor** (`engine.js`): Three.js. En cada cuadro lee el estado del director y lo dibuja: fondo, escena,
+  enfoque de lente, brillo y revelado de color.
+- **Latas:** la foto en alta se proyecta de frente sobre un volumen con su mismo contorno. Lo que la foto
+  no muestra (los costados) sigue el color de cada fila y solo aparece cuando la lata gira.
+- **Fondos:** los 8 PNG se usan como degradados suavizados, para que no se vean puntos ni bandas.
 
-Las etiquetas de las latas van incrustadas en el HTML como data-URI (`window.CINE_LABELS`).
-Así también se ven al abrir la página con doble clic. Cada textura de 2048×1024 cubre la lata
-completa: la cara frontal de la foto delante y detrás. Como la foto solo muestra el frente, los
-laterales son aluminio liso y por ellos continúa la banda superior de color.
+### Calidad y fluidez
 
-Dependencias por CDN, con versiones fijas:
+Siempre se parte de la resolución de la pantalla. Durante la carga se mide el equipo: si sobra potencia,
+dibuja hasta 1.5 veces más fino. Si se traba, primero se recortan partículas, reflejo y desenfoque; la
+resolución solo baja en pantallas de alta densidad y como último recurso.
 
-- `three@0.160.0` (jsDelivr, módulos ES con `importmap`): renderer, PMREM, `EffectComposer`,
-  `UnrealBloomPass`, `OutputPass`, `ShaderPass` y `Reflector`.
-- `gsap@3.12.5` y `ScrollTrigger` (cdnjs).
-- Google Fonts: Anton, Inter y JetBrains Mono.
+### Si algo falla
 
-## Secuencia
+| Situación | Qué se ve |
+|---|---|
+| Equipo sin WebGL 2 o tarjeta gráfica que falla | La misma película con las fotos de las latas, sin 3D |
+| Vista previa del correo, código bloqueado o navegador muy antiguo | Un afiche con las tres latas |
+| "Reducir movimiento" activado en el sistema | Sin cámara en mano, destello más suave y saltos directos entre escenas |
 
-| # | Escena | Fondo | Cámara / efecto |
-|---|--------|-------|-----------------|
-| 01 | Dark Entrance | `01_hero_black_red` | Plano lejano y *dolly-in*. El cilindro aparece en silueta con contraluz rojo |
-| 02 | Macro Detail | `02_metallic_macro_texture` | *Macro zoom* con objetivo sobre la superficie, gotas, reflejo de barrido y profundidad de campo |
-| 03 | Product Reveal | `02_…` | *Dolly-out* con órbita. Entra el segundo objeto y una línea de luz revela los dos materiales |
-| 04 | Pink Universe | `03_pink_abstract_flavor_world` | Órbita con *roll*. Esferas y cristales iridiscentes en suspensión |
-| 05 | Ice World | `04_ice_crystal_world` | *Tracking* a través de un corredor de cristales |
-| 06 | White Flash | `05_white_flash_transition` | Sobreexposición, *motion blur* y **corte de cámara oculto** en el pico del destello |
-| 07 | Green Universe | `06_green_abstract_flavor_world` | Órbita y grúa ascendente. Los elementos suben |
-| 08 | Metallic World | `07_silver_black_product_stage` | *Tracking* bajo sobre un suelo reflectante, haces volumétricos y objetos cromados |
-| 09 | Camera Journey | `01_…` (vacío rojo) | Túnel infinito de anillos, fragmentos, estelas y partículas, con *roll* controlado |
-| 10 | Abstract Transformation | rosa → verde → plata | Órbita de 360°. Los cilindros se transforman en metal líquido y cambian de escala y luz |
-| 11 | Dual Composition | `07_…` | Simetría, contraluz rojo y haces de luz |
-| 12 | Final Approach | `07_…` → `08_final_black_red` | *Dolly-out* lento. Las partículas convergen en un anillo |
-| 13 | Final Frame | `08_final_black_red` | Composición mínima y tarjeta final |
-
-## Arquitectura
-
-- **Director**, en el `<script>` clásico. Define la configuración, el estado (`CINE.S`) y la
-  **línea de tiempo maestra** de GSAP, con *scrub* y la sección `#film` fijada (*pinned*)
-  por ScrollTrigger. También se ocupa del HUD, la navegación por escenas, el loader y los
-  fallbacks. No depende de Three.js.
-- **Motor**, en el `<script type="module">`. Solo lee `CINE.S` en cada frame y lo convierte en
-  escena 3D. La cámara funciona como un *rig* esférico: objetivo, radio, azimut, elevación,
-  fov, *roll* y *film offset*. Gracias a eso, todos los movimientos de una escena a la
-  siguiente son continuos.
-
-Cada fondo tiene su propio "look": color de niebla, partículas, luces, exposición, bloom y
-mapa de entorno. Entre un mundo y el siguiente, el look se interpola y el fondo se funde con
-una disolución por ruido y distorsión.
-
-### Efectos
-
-- Fondos integrados en 3D: plano de cámara con parallax por orientación, capa de bruma más
-  cercana, niebla fbm, disolución con distorsión y mapas de entorno PMREM generados a partir
-  de cada PNG con *lightformers* de estudio. Así, los reflejos del metal cambian con cada mundo.
-- Partículas con bokeh físico (tamaño según la distancia al foco), flujo, ascenso y convergencia.
-- Gotas de condensación (normal map procedural en el *clearcoat* y gotas 3D instanciadas) y
-  gotas suspendidas.
-- Bloom moderado con prefiltro Karis antiartefactos, *motion blur* radial calculado a partir
-  de la velocidad real de la cámara, profundidad de campo, aberración cromática, viñeta y grano.
-- *Morphing* del cilindro a metal líquido mediante el vertex shader.
-- Suelo reflectante, conos de luz volumétrica y sombras de contacto.
-
-## Responsive y rendimiento
-
-- En móvil se reducen las partículas, los objetos y las texturas. No hay reflector ni MSAA, y
-  la resolución máxima baja. El encuadre se compensa en vertical, salvo en los primeros planos.
-- La resolución es adaptativa: el DPR baja si los FPS caen por debajo de 45 y sube si se
-  mantienen estables.
-- Los shaders se precompilan y todas las texturas se suben a la GPU durante la carga, para
-  evitar tirones a mitad del scroll.
-- Los elementos flotantes se encogen al cruzar la línea de visión entre la cámara y las latas,
-  de modo que el producto nunca queda tapado.
-- Con `prefers-reduced-motion` se suavizan el destello, la distorsión, la cámara en mano y el
-  parallax.
-
-## Fallbacks
-
-| Situación | Comportamiento |
-|-----------|----------------|
-| Sin WebGL, CDN de Three.js caído o pérdida de contexto | **Modo CSS**: mismos fondos, transiciones, timeline y cilindros CSS animados |
-| `file://` (imágenes bloqueadas para WebGL) | **Modo híbrido**: fondo CSS y 3D WebGL transparente encima |
-| Sin GSAP | **Versión estática**: 13 secciones con los fondos y los textos |
-| Falta algún PNG | Fondo procedural con la paleta de esa escena |
+Versiones fijas: `three@0.160.0`, `gsap@3.12.5`, `esbuild@0.24.2`. Letras: Anton e Inter.

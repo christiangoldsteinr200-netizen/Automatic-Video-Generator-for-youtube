@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es" class="mode-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Si caes, traes · Smirnoff Ice</title>
+<meta name="description" content="Smirnoff Ice Original, Raspberry y Green Apple para la juntada. Una película en 3D que avanza cuando deslizas.">
+<meta name="theme-color" content="#050506">
+<style>/*{{CSS}}*/</style>
+<!-- Sin código (vista previa del correo, por ejemplo) se ve la portada; con código, la película -->
+<script>(function (h) { h.className += ' js'; window.addEventListener('load', function () { if (!window.CINE) h.className = h.className.replace(' js', ''); }); })(document.documentElement);</script>
+</head>
+<body>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="ld">
+    <p class="ld__top">Smirnoff Ice</p>
+    <div class="ld__mark" aria-hidden="true"><span class="ld__out">Si caes, traes</span><span class="ld__in" id="ld-fill">Si caes, traes</span></div>
+    <div class="ld__bar"><i id="ld-bar"></i></div>
+    <p class="ld__meta"><span id="ld-note">La juntada está por empezar</span><span id="ld-pct">0%</span></p>
+  </div>
+</div>
+<script>
+/* Barra de carga: se mueve desde que el archivo empieza a bajar, no solo cuando ya llegó completo (importa al abrirlo desde un link) */
+(function (w) {
+  var el = function (id) { return document.getElementById(id); }, bar = el('ld-bar'), fill = el('ld-fill'), pct = el('ld-pct'), note = el('ld-note'), hello = note.textContent, goal = 0, shown = 0, raf = 0, last = performance.now();
+  function tick() {
+    shown += (goal - shown) * 0.14; if (goal - shown < 0.003) shown = goal;
+    bar.style.transform = 'scaleX(' + shown.toFixed(4) + ')';
+    fill.style.clipPath = 'inset(-10% ' + (100 - shown * 100).toFixed(2) + '% -10% 0)';
+    pct.textContent = Math.round(shown * 100) + '%';
+    raf = shown < goal ? requestAnimationFrame(tick) : 0;
+  }
+  w.CINE_DATA = { bg: {}, labels: {}, sides: {}, got: 0 };
+  w.CINE_LOAD = function (p) { goal = Math.max(goal, Math.min(1, p)); if (!raf) raf = requestAnimationFrame(tick); };
+  // f = parte del archivo que ya llegó. La descarga ocupa de la barra lo que le toca por tiempo: mucho con datos lentos, casi nada con doble clic
+  w.CINE_PART = function (f, group, key, piece) {
+    var d = w.CINE_DATA, t = last = performance.now(); d[group][key] = (d[group][key] || '') + piece;
+    d.got = Math.max(d.got, t / (t / f + 4000)); w.CINE_LOAD(d.got);
+  };
+  // si la señal se corta a media descarga, avisa y deja reintentar con un toque
+  var watch = setInterval(function () {
+    if (w.CINE) { clearInterval(watch); return; }
+    var stuck = performance.now() - last > 12000;
+    note.textContent = stuck ? 'Se cortó la señal. Toca para reintentar' : hello;
+    el('loader').onclick = stuck ? function () { location.reload(); } : null;
+  }, 1000);
+  w.addEventListener('load', function () { clearInterval(watch); });
+})(window);
+</script>
+
+<main id="film" aria-label="Película en 3D que avanza al deslizar">
+  <div id="bgcss" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="ccans" aria-hidden="true"><div class="ccan ccan--a"></div><div class="ccan ccan--b"></div><div class="ccan ccan--o"></div></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="scrim" aria-hidden="true"></div>
+  <div id="fxblack" aria-hidden="true"></div>
+  <div class="lb lb--top" aria-hidden="true"></div>
+  <div class="lb lb--bot"></div>
+
+  <div id="caps">
+    <article class="cap cap--intro" data-i="0" id="cap0"><div class="cap__inner">
+      <h1 class="cap__title"><span class="ln"><span>Si caes,</span></span><span class="ln"><span>traes.</span></span></h1>
+      <p class="cap__sub">La juntada empieza cuando llegas con Smirnoff Ice.</p>
+    </div></article>
+    <article class="cap" data-i="1"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Bien helada</span></span><span class="ln"><span>desde que</span></span><span class="ln"><span>llegas.</span></span></h2>
+      <p class="cap__sub">Cada gota avisa que ya está lista para abrir.</p>
+    </div></article>
+    <article class="cap cap--right cap--three" data-i="2"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Original.</span></span><span class="ln"><span>Raspberry.</span></span><span class="ln"><span>Green Apple.</span></span></h2>
+      <p class="cap__sub">Tres sabores para la misma juntada. Tú eliges cuál traes.</p>
+    </div></article>
+    <article class="cap" data-i="3"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Llegó la de</span></span><span class="ln"><span>frambuesa.</span></span></h2>
+      <p class="cap__sub">Raspberry: puro Ice con sabor a frambuesa.</p>
+    </div></article>
+    <article class="cap cap--right" data-i="4"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Fría como</span></span><span class="ln"><span>tiene que ser.</span></span></h2>
+      <p class="cap__sub">Original, sabor limón. Que nadie llegue con la lata tibia.</p>
+    </div></article>
+    <article class="cap cap--center cap--flash" data-i="5"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Ya llegaron</span></span><span class="ln"><span>todos.</span></span></h2>
+      <p class="cap__sub">Se prendió la juntada.</p>
+    </div></article>
+    <article class="cap" data-i="6"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Green Apple</span></span><span class="ln"><span>sube el nivel.</span></span></h2>
+      <p class="cap__sub">Manzana verde, puro Ice. La que pide el grupo.</p>
+    </div></article>
+    <article class="cap cap--right" data-i="7"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>La previa</span></span><span class="ln"><span>ya empezó.</span></span></h2>
+      <p class="cap__sub">Saca las latas, pon la música, avisa en el grupo.</p>
+    </div></article>
+    <article class="cap cap--center" data-i="8"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>La juntada</span></span><span class="ln"><span>no para.</span></span></h2>
+      <p class="cap__sub">Otra canción, otra historia y siempre alguien más que llega.</p>
+    </div></article>
+    <article class="cap" data-i="9"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Cada uno</span></span><span class="ln"><span>con su sabor.</span></span></h2>
+      <p class="cap__sub">Unos van por Original, otros por Raspberry o Green Apple. Todos caen.</p>
+    </div></article>
+    <article class="cap cap--top" data-i="10"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Una para</span></span><span class="ln"><span>cada uno.</span></span></h2>
+      <p class="cap__sub">Limón, frambuesa y manzana verde en la misma mesa.</p>
+    </div></article>
+    <article class="cap cap--right" data-i="11"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Todos al</span></span><span class="ln"><span>mismo lugar.</span></span></h2>
+      <p class="cap__sub">La juntada se arma cuando cada uno trae lo suyo.</p>
+    </div></article>
+    <article class="cap cap--low cap--end" data-i="12"><div class="cap__inner">
+      <h2 class="cap__title"><span class="ln"><span>Si caes, traes.</span></span></h2>
+      <p class="cap__sub">Smirnoff Ice. Disfruta con responsabilidad.</p>
+      <button class="cap__btn btn" id="replay" type="button">Ver de nuevo</button>
+    </div></article>
+  </div>
+
+  <header class="hud hud--top">
+    <p class="brand"><b>Smirnoff Ice</b><span>Si caes, traes</span></p>
+    <div class="ctl">
+      <button class="btn play" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.2v11.6L13.6 8z"/><path class="i-pause" d="M3.6 2.4h3v11.2h-3zM9.4 2.4h3v11.2h-3z"/></svg><span class="play__t">Reproducir</span></button>
+      <button class="btn btn--sq" id="full" type="button" aria-label="Pantalla completa" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+  <footer class="hud hud--bot">
+    <p class="hint" id="hint"><i aria-hidden="true"></i>Desliza o toca Reproducir</p>
+    <nav class="track" id="track" aria-label="Escenas"></nav>
+    <p class="legal">Tomar bebidas alcohólicas en exceso es dañino. Prohibida la venta a menores de 18 años.</p>
+  </footer>
+</main>
+
+  <section class="poster">
+    <img src="{{POSTER}}" alt="Latas de Smirnoff Ice Original, Raspberry y Green Apple">
+    <div>
+      <h1>Si caes, traes.</h1>
+      <p>Esta es solo la portada. Para ver la experiencia en 3D, abre el archivo en Chrome, Edge o Safari. Si estás en el correo, descárgalo primero.</p>
+      <small>Tomar bebidas alcohólicas en exceso es dañino. Prohibida la venta a menores de 18 años.</small>
+    </div>
+  </section>
+
+{{DATA}}
+<script>{{JS}}</script>
+</body>
+</html>

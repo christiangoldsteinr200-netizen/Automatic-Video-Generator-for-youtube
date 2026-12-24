@@ -1,0 +1,14 @@
+{
+  "name": "si-caes-traes",
+  "private": true,
+  "type": "module",
+  "description": "Experiencia 3D con scroll. `npm run build` genera index.html, un solo archivo sin dependencias externas.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "gsap": "3.12.5",
+    "three": "0.160.0"
+  }
+}
